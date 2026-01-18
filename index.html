@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>病娇体质深度测评 - 解锁你的隐藏人格</title>
+    <!-- 引入外部资源 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 自定义Tailwind配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        yandere: {
+                            100: '#fef2f7',
+                            200: '#fce7f3',
+                            300: '#fbcfe8',
+                            400: '#f9a8d4',
+                            500: '#f472b6', // 主粉色
+                            600: '#ec4899', // 玫瑰红
+                            700: '#db2777', // 深玫瑰
+                            800: '#be185d', // 暗红
+                            900: '#9d174d', // 暗黑红
+                        },
+                        danger: '#ef4444',
+                        warning: '#f59e0b',
+                        success: '#10b981',
+                        dark: '#1f2937',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 8px rgba(236, 72, 153, 0.25);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 20px 25px -5px rgba(236, 72, 153, 0.15), 0 8px 10px -6px rgba(236, 72, 153, 0.1);
+            }
+            .progress-bar {
+                height: 16px;
+                border-radius: 8px;
+                background-color: #f3f4f6;
+                overflow: hidden;
+            }
+            .progress-fill {
+                height: 100%;
+                transition: width 0.5s ease-in-out;
+                background: linear-gradient(90deg, #ec4899, #db2777);
+            }
+            .option-btn {
+                transition: all 0.2s ease;
+                position: relative;
+                overflow: hidden;
+            }
+            .option-btn::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(236, 72, 153, 0.1), transparent);
+                transition: all 0.5s ease;
+            }
+            .option-btn:hover::before {
+                left: 100%;
+            }
+            .option-btn.selected {
+                border-color: #ec4899;
+                color: #ec4899;
+                background-color: rgba(236, 72, 153, 0.1);
+            }
+            .result-card {
+                border: 2px solid transparent;
+                transition: all 0.4s ease;
+            }
+            .result-card.low {
+                border-color: #10b981;
+                box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+            }
+            .result-card.medium {
+                border-color: #f59e0b;
+                box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+            }
+            .result-card.high {
+                border-color: #ef4444;
+                box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+            }
+            .result-card.extreme {
+                border-color: #db2777;
+                box-shadow: 0 0 0 4px rgba(219, 39, 119, 0.2);
+            }
+            .breath-animate {
+                animation: breath 3s infinite ease-in-out;
+            }
+            @keyframes breath {
+                0% { opacity: 0.8; transform: scale(1); }
+                50% { opacity: 1; transform: scale(1.02); }
+                100% { opacity: 0.8; transform: scale(1); }
+            }
+            .yandere-bg {
+                background: linear-gradient(135deg, #fef2f7 0%, #fce7f3 100%);
+            }
+            .dimension-card {
+                background: linear-gradient(135deg, rgba(236, 72, 153, 0.05), rgba(219, 39, 119, 0.05));
+                border-left: 4px solid #ec4899;
+            }
+            .step-indicator {
+                width: 36px;
+                height: 36px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                font-weight: 600;
+                transition: all 0.3s ease;
+            }
+            .step-indicator.active {
+                background-color: #ec4899;
+                color: white;
+            }
+            .step-indicator.completed {
+                background-color: #10b981;
+                color: white;
+            }
+            .step-indicator.pending {
+                background-color: #f3f4f6;
+                color: #9ca3af;
+                border: 2px solid #e5e7eb;
+            }
+        }
+    </style>
+</head>
+<body class="yandere-bg min-h-screen font-sans text-dark">
+    <!-- 页面容器 -->
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        
+        <!-- 介绍页面 -->
+        <section id="intro" class="py-10">
+            <div class="mb-10 text-center">
+                <h1 class="text-[clamp(1.8rem,5vw,3rem)] font-bold text-yandere-700 text-shadow mb-4">
+                    <i class="fa fa-heartbeat mr-3 text-yandere-600"></i>病娇体质深度测评
+                </h1>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                    病娇（ヤンデレ）是一种复杂的人格特质，表现为对特定对象产生极端的爱慕、占有欲和保护欲，
+                    甚至可能出现偏执、控制欲、极端行为等特征。本测评从<strong>6个核心维度</strong>科学分析你的病娇倾向，
+                    帮助你客观认知自己的情感模式和行为倾向。测试结果仅作参考，预计耗时5-8分钟，请根据真实感受作答。
+                </p>
+            </div>
+            
+            <!-- 测评步骤说明 -->
+            <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                <h3 class="text-xl font-semibold mb-6 text-center text-yandere-600">测评流程</h3>
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4 md:gap-2">
+                    <div class="flex flex-col items-center">
+                        <div class="step-indicator active mb-2">1</div>
+                        <p class="text-sm font-medium">完成20道测评题目</p>
+                        <p class="text-xs text-gray-500 mt-1 w-40 text-center">根据真实感受选择答案</p>
+                    </div>
+                    <div class="hidden md:block w-20 h-1 bg-gray-200"></div>
+                    <div class="flex flex-col items-center">
+                        <div class="step-indicator pending mb-2">2</div>
+                        <p class="text-sm font-medium">生成详细测评报告</p>
+                        <p class="text-xs text-gray-500 mt-1 w-40 text-center">多维度分析你的病娇指数</p>
+                    </div>
+                    <div class="hidden md:block w-20 h-1 bg-gray-200"></div>
+                    <div class="flex flex-col items-center">
+                        <div class="step-indicator pending mb-2">3</div>
+                        <p class="text-sm font-medium">获取个性化建议</p>
+                        <p class="text-xs text-gray-500 mt-1 w-40 text-center">了解如何调整情感模式</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 病娇维度说明 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                <div class="dimension-card card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-yandere-100 flex items-center justify-center mr-4">
+                            <i class="fa fa-lock text-2xl text-yandere-600"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-yandere-600">占有欲</h3>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed text-sm">
+                        对在意的人产生强烈的控制欲望，希望对方完全属于自己，不愿与他人分享
+                    </p>
+                </div>
+                
+                <div class="dimension-card card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-yandere-100 flex items-center justify-center mr-4">
+                            <i class="fa fa-eye text-2xl text-yandere-600"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-yandere-600">监视倾向</h3>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed text-sm">
+                        想要时刻知道对方的行踪和状态，频繁查看对方的社交动态、通讯记录等
+                    </p>
+                </div>
+                
+                <div class="dimension-card card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-yandere-100 flex items-center justify-center mr-4">
+                            <i class="fa fa-exclamation-triangle text-2xl text-yandere-600"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-yandere-600">嫉妒心</h3>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed text-sm">
+                        看到对方与他人互动会产生强烈的嫉妒情绪，甚至出现报复性的想法或行为
+                    </p>
+                </div>
+                
+                <div class="dimension-card card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-yandere-100 flex items-center justify-center mr-4">
+                            <i class="fa fa-chain text-2xl text-yandere-600"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-yandere-600">依赖程度</h3>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed text-sm">
+                        情感上过度依赖对方，对方的一举一动都会极大影响自己的情绪和行为
+                    </p>
+                </div>
+                
+                <div class="dimension-card card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-yandere-100 flex items-center justify-center mr-4">
+                            <i class="fa fa-shield text-2xl text-yandere-600"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-yandere-600">保护欲</h3>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed text-sm">
+                        想要保护对方免受任何伤害，甚至不惜采取极端手段，认为只有自己能给对方幸福
+                    </p>
+                </div>
+                
+                <div class="dimension-card card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 rounded-full bg-yandere-100 flex items-center justify-center mr-4">
+                            <i class="fa fa-bolt text-2xl text-yandere-600"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-yandere-600">极端行为</h3>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed text-sm">
+                        为了留住对方或达成目的，可能会产生或实施极端、非理性的行为
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 病娇等级预览 -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-12">
+                <div class="card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 rounded-full bg-success/20 flex items-center justify-center mr-3">
+                            <i class="fa fa-smile-o text-xl text-success"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-success">无倾向</h3>
+                    </div>
+                    <p class="text-gray-600 text-sm leading-relaxed">
+                        情感表达健康，尊重他人边界，能够理性处理亲密关系中的问题
+                    </p>
+                </div>
+                <div class="card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 rounded-full bg-warning/20 flex items-center justify-center mr-3">
+                            <i class="fa fa-meh-o text-xl text-warning"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-warning">轻度倾向</h3>
+                    </div>
+                    <p class="text-gray-600 text-sm leading-relaxed">
+                        偶尔表现出占有欲和嫉妒心，但能够自我控制，不会影响正常生活
+                    </p>
+                </div>
+                <div class="card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 rounded-full bg-danger/20 flex items-center justify-center mr-3">
+                            <i class="fa fa-frown-o text-xl text-danger"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-danger">中度倾向</h3>
+                    </div>
+                    <p class="text-gray-600 text-sm leading-relaxed">
+                        明显的占有欲和控制欲，情绪波动较大，需要注意调整情感表达方式
+                    </p>
+                </div>
+                <div class="card-hover bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 rounded-full bg-yandere-600/20 flex items-center justify-center mr-3">
+                            <i class="fa fa-heart text-xl text-yandere-600"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-yandere-600">重度倾向</h3>
+                    </div>
+                    <p class="text-gray-600 text-sm leading-relaxed">
+                        强烈的偏执和控制欲，可能出现极端想法或行为，建议寻求专业心理疏导
+                    </p>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <button id="start-test" class="bg-yandere-600 hover:bg-yandere-700 text-white font-semibold py-3 px-10 rounded-full shadow-lg transition-all duration-300 text-lg breath-animate">
+                    开始病娇体质测评 <i class="fa fa-arrow-right ml-2"></i>
+                </button>
+                <p class="mt-4 text-sm text-gray-500">
+                    <i class="fa fa-info-circle mr-1"></i> 本测评仅作娱乐参考，不替代专业心理咨询
+                </p>
+            </div>
+        </section>
+        
+        <!-- 测试页面 -->
+        <section id="test" class="hidden py-8">
+            <!-- 进度条 -->
+            <div class="mb-9">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm text-gray-500 font-medium">测评进度</span>
+                    <span id="progress-text" class="text-sm font-medium text-yandere-600">1/20</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill" style="width: 5%"></div>
+                </div>
+            </div>
+            
+            <!-- 题目区域 -->
+            <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 id="question-number" class="text-sm text-gray-500">第1题</h2>
+                    <span id="question-dimension" class="text-xs px-3 py-1 rounded-full bg-yandere-100 text-yandere-600 font-medium">
+                        占有欲
+                    </span>
+                </div>
+                <p id="question-text" class="text-xl font-medium mb-7">我会因为喜欢的人和异性说话而感到不舒服</p>
+                
+                <!-- 选项区域 -->
+                <div id="options" class="grid grid-cols-1 gap-3">
+                    <button class="option-btn bg-yandere-100 hover:bg-yandere-200 text-left p-4 rounded-lg border border-yandere-200" 
+                            data-score="5">
+                        <span class="font-medium">非常符合</span>
+                    </button>
+                    <button class="option-btn bg-yandere-100 hover:bg-yandere-200 text-left p-4 rounded-lg border border-yandere-200"
+                            data-score="4">
+                        <span class="font-medium">比较符合</span>
+                    </button>
+                    <button class="option-btn bg-yandere-100 hover:bg-yandere-200 text-left p-4 rounded-lg border border-yandere-200"
+                            data-score="3">
+                        <span class="font-medium">一般</span>
+                    </button>
+                    <button class="option-btn bg-yandere-100 hover:bg-yandere-200 text-left p-4 rounded-lg border border-yandere-200"
+                            data-score="2">
+                        <span class="font-medium">不太符合</span>
+                    </button>
+                    <button class="option-btn bg-yandere-100 hover:bg-yandere-200 text-left p-4 rounded-lg border border-yandere-200"
+                            data-score="1">
+                        <span class="font-medium">非常不符合</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 导航按钮 -->
+            <div class="flex justify-between items-center">
+                <button id="prev-btn" class="hidden bg-white border border-gray-300 text-gray-700 font-medium py-2 px-6 rounded-lg hover:bg-gray-50 transition-all">
+                    <i class="fa fa-arrow-left mr-2"></i> 上一题
+                </button>
+                
+                <div class="flex gap-4">
+                    <button id="next-btn" class="bg-yandere-600 hover:bg-yandere-700 text-white font-medium py-2 px-8 rounded-lg transition-all">
+                        下一题 <i class="fa fa-arrow-right ml-2"></i>
+                    </button>
+                    <button id="submit-btn" class="hidden bg-yandere-700 hover:bg-yandere-800 text-white font-medium py-2 px-8 rounded-lg transition-all">
+                        完成测评 <i class="fa fa-check ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 结果页面 -->
+        <section id="result" class="hidden py-8">
+            <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+                <!-- 结果总览 -->
+                <div class="mb-10 text-center">
+                    <h2 class="text-3xl font-bold text-yandere-700 mb-2">你的病娇体质测评结果</h2>
+                    
+                    <!-- 风险等级结果卡片 -->
+                    <div id="yandere-card" class="result-card medium inline-block bg-gradient-to-r from-yandere-100 to-yandere-200 px-10 py-6 rounded-2xl mt-4 mb-6 breath-animate">
+                        <div class="mb-4">
+                            <div class="text-sm text-yandere-600 mb-1">你的病娇指数</div>
+                            <div id="total-score" class="text-6xl font-bold text-yandere-700">65</div>
+                            <div id="yandere-type" class="text-2xl font-bold text-warning mt-2">中度病娇倾向</div>
+                        </div>
+                        <p id="yandere-brief" class="text-gray-600">明显的占有欲 · 情绪波动较大 · 需要调整情感表达</p>
+                    </div>
+                    
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        基于你的测评结果，<span class="font-semibold text-yandere-700">你的病娇指数为65分</span>，
+                        属于<span id="yandere-highlight" class="font-semibold text-warning">中度病娇倾向</span>。
+                        以下是详细的维度分析和专业建议。
+                    </p>
+                </div>
+                
+                <!-- 病娇维度雷达图 -->
+                <div class="mb-10">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-bar-chart text-yandere-600 mr-2"></i> 病娇维度详细分析
+                    </h3>
+                    <div class="h-80">
+                        <canvas id="yandere-chart"></canvas>
+                    </div>
+                    <p class="mt-3 text-sm text-gray-500 text-center">
+                        得分范围1-5分，分数越高代表该维度病娇特征越明显
+                    </p>
+                </div>
+                
+                <!-- 维度详细分析 -->
+                <div class="mb-10">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-pie-chart text-yandere-600 mr-2"></i> 各维度详情
+                    </h3>
+                    <div id="dimension-analysis" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+                
+                <!-- 病娇特征解析 -->
+                <div class="mb-10 bg-yandere-100/50 p-6 rounded-xl">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-heart text-yandere-600 mr-2"></i> 病娇特征深度解析
+                    </h3>
+                    <div id="yandere-detail" class="text-gray-700 leading-relaxed space-y-4">
+                        <p id="yandere-description"><!-- 动态生成 --></p>
+                        <p id="behavior-analysis"><!-- 动态生成 --></p>
+                        <p id="relationship-impact"><!-- 动态生成 --></p>
+                    </div>
+                </div>
+                
+                <!-- 改善建议 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-white border border-yandere-200 rounded-lg p-5 shadow-sm">
+                        <h4 class="font-semibold mb-3 text-yandere-600 flex items-center">
+                            <i class="fa fa-lightbulb-o mr-2"></i> 自我调适建议
+                        </h4>
+                        <ul id="self-improvement-suggestions" class="text-sm text-gray-700 list-disc list-inside space-y-2">
+                            <!-- 动态生成 -->
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-white border border-yandere-200 rounded-lg p-5 shadow-sm">
+                        <h4 class="font-semibold mb-3 text-yandere-600 flex items-center">
+                            <i class="fa fa-handshake-o mr-2"></i> 人际关系改善建议
+                        </h4>
+                        <ul id="relationship-suggestions" class="text-sm text-gray-700 list-disc list-inside space-y-2">
+                            <!-- 动态生成 -->
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 健康情感指南 -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-book text-yandere-600 mr-2"></i> 健康情感表达指南
+                    </h3>
+                    <div id="emotion-guide" class="bg-yandere-100/70 p-5 rounded-lg text-gray-700 leading-relaxed">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 重新测试按钮 -->
+            <div class="text-center">
+                <button id="restart-test" class="bg-yandere-600 hover:bg-yandere-700 text-white font-semibold py-3 px-10 rounded-full shadow-lg transition-all duration-300 text-lg">
+                    <i class="fa fa-refresh mr-2"></i> 重新进行测评
+                </button>
+                <p class="mt-4 text-sm text-gray-500">
+                    <i class="fa fa-heart mr-1"></i> 健康的情感表达，是建立良好人际关系的基础
+                </p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // 病娇维度定义
+        const dimensions = {
+            possessiveness: {
+                name: "占有欲",
+                description: "对在意的人产生强烈的控制欲望，希望对方完全属于自己，不愿与他人分享",
+                low: "能够尊重他人的独立性和社交自由，不会因为对方与他人互动而产生负面情绪",
+                medium: "会在意对方的社交圈子，偶尔会因为对方与异性互动而感到不舒服，但能够自我调节",
+                high: "强烈的占有欲，希望对方的所有注意力都集中在自己身上，会限制对方的社交自由"
+            },
+            surveillance: {
+                name: "监视倾向",
+                description: "想要时刻知道对方的行踪和状态，频繁查看对方的社交动态、通讯记录等",
+                low: "信任对方，不会刻意关注对方的行踪和通讯，给予对方足够的私人空间",
+                medium: "偶尔会查看对方的社交动态，想要知道对方的状态，但不会过度干涉",
+                high: "频繁查看对方的手机、社交账号，甚至会追踪对方的行踪，缺乏基本信任"
+            },
+            jealousy: {
+                name: "嫉妒心",
+                description: "看到对方与他人互动会产生强烈的嫉妒情绪，甚至出现报复性的想法或行为",
+                low: "能够理性看待对方的社交关系，不会轻易产生嫉妒情绪",
+                medium: "会因为对方与异性亲密互动而产生嫉妒，但能够控制自己的情绪和行为",
+                high: "极易产生嫉妒情绪，甚至会因此与对方发生冲突，或对对方的朋友产生敌意"
+            },
+            dependence: {
+                name: "依赖程度",
+                description: "情感上过度依赖对方，对方的一举一动都会极大影响自己的情绪和行为",
+                low: "情感独立，虽然在意对方，但不会因为对方的行为过度影响自己的情绪",
+                medium: "比较依赖对方的情感回应，对方的冷淡会让自己感到不安和焦虑",
+                high: "极度依赖对方，对方几乎成为自己情绪的全部来源，失去自我独立性"
+            },
+            protectiveness: {
+                name: "保护欲",
+                description: "想要保护对方免受任何伤害，甚至不惜采取极端手段，认为只有自己能给对方幸福",
+                low: "关心对方但尊重对方的选择，不会过度干涉对方的生活和决定",
+                medium: "比较关心对方的安全和感受，会主动提供帮助，但不会强迫对方接受",
+                high: "过度保护，认为只有自己能保护好对方，会限制对方的自由，甚至控制对方的决定"
+            },
+            extremism: {
+                name: "极端行为",
+                description: "为了留住对方或达成目的，可能会产生或实施极端、非理性的行为",
+                low: "能够理性处理感情问题，即使分手也能保持理智，不会做出极端行为",
+                medium: "情绪激动时可能会有极端想法，但能够自我控制，不会付诸行动",
+                high: "容易产生极端想法，甚至可能实施自残、威胁、伤害他人等极端行为"
+            }
+        };
+
+        // 病娇类型定义
+        const yandereTypes = {
+            none: {
+                name: "无病娇倾向",
+                color: "text-success",
+                cardClass: "low",
+                range: [0, 25],
+                brief: "情感健康 · 尊重边界 · 理性处理关系",
+                description: `你几乎没有病娇倾向，情感表达健康而成熟。你能够尊重他人的边界和独立性，
+                即使在亲密关系中也保持着自我的完整性。面对感情问题时，你能够理性分析和处理，
+                不会因为情绪波动而做出冲动的决定。这种健康的情感模式让你能够建立平等、尊重的人际关系，
+                是最理想的情感状态。`,
+                behavior: `你的行为特征表现为：信任他人、情绪稳定、尊重边界、独立自主。你能够
+                坦然面对伴侣的社交关系，不会因为对方与他人互动而产生不必要的猜忌和嫉妒。在
+                关系中，你既能够表达自己的需求，也能够倾听和理解对方的感受，保持着健康的互动模式。`,
+                impact: `这种情感模式对人际关系有积极的影响：1) 建立在信任和尊重基础上的关系更加稳定；
+                2) 双方都能保持自我独立性，共同成长；3) 冲突能够通过理性沟通解决，而非情绪化的争吵；
+                4) 关系中的双方都能感受到自由和安全感。`,
+                selfSuggestions: [
+                    "继续保持健康的情感表达方式和边界意识",
+                    "在关系中保持适度的自我，不要为了迎合对方而失去自己",
+                    "继续培养情绪管理能力，保持理性和感性的平衡",
+                    "学习更多的沟通技巧，进一步提升人际关系质量",
+                    "保持对他人感受的敏感度，及时调整自己的行为"
+                ],
+                relationshipSuggestions: [
+                    "在关系中保持开放的沟通，及时表达自己的感受和需求",
+                    "尊重对方的独立性和个人空间，不过度干涉对方的生活",
+                    "建立健康的冲突解决机制，避免情绪化的争吵",
+                    "共同成长，支持对方的个人发展和社交关系",
+                    "定期反思关系状态，及时调整互动模式"
+                ],
+                guide: `无病娇倾向的你拥有健康的情感模式，这是非常宝贵的品质。建议：1) 继续保持
+                自我成长，不断提升情绪管理和沟通能力；2) 在亲密关系中保持适度的边界感，既不过于疏离，
+                也不过于依赖；3) 学会识别和理解他人的情感需求，成为更好的倾听者；4) 保持同理心，
+                理解不同人的情感表达方式可能不同；5) 记住，健康的关系是建立在平等、尊重和相互理解
+                的基础上的，继续保持这种积极的互动模式。`
+            },
+            mild: {
+                name: "轻度病娇倾向",
+                color: "text-warning",
+                cardClass: "medium",
+                range: [26, 50],
+                brief: "轻微占有欲 · 偶有嫉妒 · 基本可控",
+                description: `你表现出轻度的病娇倾向，主要体现在偶尔的占有欲和嫉妒情绪上，但整体能够
+                自我控制。在大多数情况下，你能够保持理性和冷静，但在特定情境下（如感到被忽视、
+                对方与异性亲密互动）会表现出一定的占有欲和不安。这种程度的倾向通常不会影响正常生活，
+                但需要注意及时调整，避免进一步发展。`,
+                behavior: `你的行为特征表现为：偶尔的占有欲、轻微的嫉妒情绪、适度的依赖。你
+                可能会在意伴侣的社交动态，偶尔查看对方的手机或社交账号，会因为对方与异性
+                互动而感到些许不舒服，但能够通过自我调节恢复平静。在关系中，你既能够保持
+                一定的独立性，也会表现出对对方的关心和在意。`,
+                impact: `轻度病娇倾向对人际关系的影响总体可控：1) 偶尔的情绪波动可能会引起小的冲突；
+                2) 轻微的占有欲可能会让对方感到被重视，但过度则会产生压力；3) 基本能够保持理性沟通；
+                4) 关系整体稳定，但需要注意情绪管理。`,
+                selfSuggestions: [
+                    "增强自我觉察，及时发现并调整自己的占有欲和嫉妒情绪",
+                    "培养更多的兴趣爱好，减少对单一关系的过度关注",
+                    "学习情绪管理技巧，在感到不安时及时自我调节",
+                    "建立更健康的自我认同，不依赖他人的认可来确认自我价值",
+                    "练习信任他人，减少不必要的猜忌和怀疑"
+                ],
+                relationshipSuggestions: [
+                    "在感到不安时，坦诚表达自己的感受而非指责对方",
+                    "与伴侣建立更开放的沟通模式，减少信息不对称带来的猜忌",
+                    "设定清晰的边界，明确哪些行为是可以接受的",
+                    "共同参与更多的活动，增加彼此的了解和信任",
+                    "学会欣赏和支持对方的社交关系，而非试图控制"
+                ],
+                guide: `轻度病娇倾向的你需要注意情绪管理和边界设定。建议：1) 当感到占有欲或嫉妒
+                情绪升起时，先暂停行动，深呼吸并理性分析自己的感受；2) 问自己："这种情绪的根源
+                是什么？是对方的行为，还是自己的不安全感？"；3) 培养自我安抚的能力，学会在没有
+                对方回应的情况下也能保持情绪稳定；4) 扩大自己的社交圈子，减少对单一关系的过度依赖；
+                5) 记住，健康的关系需要适度的空间和自由，控制欲过强反而会推远对方。通过有意识的
+                调整，你可以保持情感的敏感度，同时避免病娇倾向的进一步发展。`
+            },
+            moderate: {
+                name: "中度病娇倾向",
+                color: "text-danger",
+                cardClass: "high",
+                range: [51, 75],
+                brief: "明显占有欲 · 情绪波动 · 需要调整",
+                description: `你表现出中度的病娇倾向，占有欲和控制欲较为明显，情绪容易因为在意的人
+                而产生较大波动。你会频繁关注对方的动态，对对方的社交关系有较强的控制欲望，
+                容易产生嫉妒情绪，甚至可能因此与对方发生冲突。这种程度的倾向已经开始影响
+                你的情绪状态和人际关系，需要积极调整和干预。`,
+                behavior: `你的行为特征表现为：明显的占有欲、频繁的嫉妒情绪、较强的依赖感、
+                一定的监视倾向。你可能会频繁查看对方的手机、社交账号，限制对方的社交自由，
+                因为对方与异性互动而产生强烈的负面情绪，甚至可能因此与对方发生争吵。在
+                关系中，你的情绪极易受到对方行为的影响，表现出较强的情感依赖。`,
+                impact: `中度病娇倾向对人际关系有明显的负面影响：1) 频繁的情绪波动会导致关系紧张；
+                2) 控制欲过强会让对方感到压抑和束缚；3) 缺乏信任会破坏关系的基础；4) 可能导致
+                对方产生逃离的想法，关系稳定性下降。`,
+                selfSuggestions: [
+                    "寻求专业的心理咨询，探索占有欲和控制欲背后的心理需求",
+                    "建立情绪日记，记录并分析自己的情绪触发点和反应模式",
+                    "培养独立的生活和兴趣，减少对他人的过度依赖",
+                    "学习正念和冥想，提升情绪调节能力和自我觉察",
+                    "挑战自己的非理性信念，如\"对方必须时刻关注我\"等"
+                ],
+                relationshipSuggestions: [
+                    "与伴侣进行深度沟通，坦诚表达自己的不安和需求",
+                    "共同制定关系规则，明确双方的边界和期望",
+                    "建立信任机制，减少不必要的监视和控制行为",
+                    "学习非暴力沟通技巧，用建设性的方式表达不满",
+                    "考虑伴侣咨询，在专业指导下改善互动模式"
+                ],
+                guide: `中度病娇倾向需要认真对待并积极调整。建议：1) 首先认识到自己的行为模式
+                及其对关系的负面影响，这是改变的第一步；2) 当强烈的情绪升起时，给自己一个
+                "冷静期"，不要立即采取行动，等待情绪平复后再理性处理；3) 练习换位思考，
+                理解对方可能感受到的压力和束缚；4) 逐步放开控制，从小事开始信任对方，
+                如允许对方单独参加社交活动；5) 寻求专业帮助，心理咨询师可以帮助你探索
+                这种行为模式的根源，并提供有效的调整策略。记住，改变需要时间和耐心，
+                从小的改变开始，逐步建立更健康的情感模式。`
+            },
+            severe: {
+                name: "重度病娇倾向",
+                color: "text-yandere-700",
+                cardClass: "extreme",
+                range: [76, 100],
+                brief: "强烈偏执 · 极端想法 · 需要专业干预",
+                description: `你表现出重度的病娇倾向，拥有强烈的偏执和控制欲，甚至可能出现极端的想法
+                或行为。你对在意的人有近乎病态的占有欲，无法容忍对方与他人的任何亲密互动，
+                会采取各种手段控制对方的生活，甚至可能出现跟踪、威胁、自残等极端行为。
+                这种状态已经严重影响你的生活和人际关系，必须寻求专业的心理干预。`,
+                behavior: `你的行为特征表现为：极端的占有欲、强烈的嫉妒心、病态的监视行为、
+                极度的情感依赖、可能的极端行为。你会完全控制对方的社交和生活，无法容忍
+                对方有任何自己的空间，会因为一点小事产生强烈的负面情绪，甚至可能出现
+                伤害自己或他人的想法和行为。在关系中，你已经失去了自我，完全依附于对方。`,
+                impact: `重度病娇倾向对人际关系和个人生活有严重的负面影响：1) 关系充满控制和恐惧，
+                缺乏基本的信任和尊重；2) 对方可能感到极度压抑，甚至想要逃离；3) 极端行为可能
+                导致法律和安全问题；4) 个人生活被完全占据，失去自我成长和发展的空间。`,
+                selfSuggestions: [
+                    "立即寻求专业的心理咨询或治疗，评估是否需要心理干预",
+                    "在专业指导下学习情绪管理和冲动控制技巧",
+                    "建立安全计划，避免在情绪失控时做出伤害自己或他人的行为",
+                    "暂时减少对特定对象的过度关注，给自己和对方空间",
+                    "探索这种行为模式的根源，如童年经历、创伤等"
+                ],
+                relationshipSuggestions: [
+                    "在专业人士指导下进行关系调整，必要时暂时分开冷静",
+                    "建立明确的边界和规则，确保双方的安全和尊严",
+                    "学习健康的亲密关系模式，重建信任和尊重",
+                    "考虑家庭治疗，探索家庭系统对个人行为的影响",
+                    "必要时寻求法律和安全方面的帮助"
+                ],
+                guide: `重度病娇倾向需要紧急的专业干预。建议：1) 立即联系心理咨询师或精神科医生，
+                进行全面的心理评估和干预；2) 如果有伤害自己或他人的想法，立即寻求紧急帮助；
+                3) 在专业指导下，逐步建立健康的情感模式和人际关系；4) 学习识别情绪预警信号，
+                提前采取应对措施；5) 重建自我认同，找到除了亲密关系之外的生活意义和价值；
+                6) 理解真正的爱不是控制和占有，而是尊重和支持。记住，即使是重度倾向也可以
+                通过专业帮助得到改善，关键是要有改变的意愿并采取行动。你的价值不应该完全
+                依附于他人，你值得拥有健康、平等的人际关系。`
+            }
+        };
+
+        // 测试题目库 (20题)
+        const questionBank = [
+            // 占有欲 (4题)
+            { text: "我会因为喜欢的人和异性说话而感到不舒服", dimension: "possessiveness" },
+            { text: "我希望喜欢的人只关注我一个人", dimension: "possessiveness" },
+            { text: "如果喜欢的人有其他亲密的朋友，我会感到不安", dimension: "possessiveness" },
+            { text: "我会试图限制喜欢的人与异性的接触", dimension: "possessiveness" },
+            
+            // 监视倾向 (3题)
+            { text: "我会频繁查看喜欢的人的社交动态", dimension: "surveillance" },
+            { text: "我想知道喜欢的人每时每刻都在做什么", dimension: "surveillance" },
+            { text: "我会查看喜欢的人的手机或通讯记录", dimension: "surveillance" },
+            
+            // 嫉妒心 (4题)
+            { text: "看到喜欢的人和别人笑得开心，我会感到嫉妒", dimension: "jealousy" },
+            { text: "我会因为嫉妒而对喜欢的人发脾气", dimension: "jealousy" },
+            { text: "我不喜欢喜欢的人夸奖其他人", dimension: "jealousy" },
+            { text: "我会因为嫉妒而做出一些冲动的行为", dimension: "jealousy" },
+            
+            // 依赖程度 (3题)
+            { text: "我的情绪完全被喜欢的人左右", dimension: "dependence" },
+            { text: "没有喜欢的人的关注，我会感到空虚和不安", dimension: "dependence" },
+            { text: "我无法想象失去喜欢的人会怎么样", dimension: "dependence" },
+            
+            // 保护欲 (3题)
+            { text: "我想要保护喜欢的人免受任何伤害", dimension: "protectiveness" },
+            { text: "我认为只有我才能给喜欢的人真正的幸福", dimension: "protectiveness" },
+            { text: "我会干涉喜欢的人的决定，因为我觉得我是为他/她好", dimension: "protectiveness" },
+            
+            // 极端行为 (3题)
+            { text: "为了留住喜欢的人，我可以做任何事情", dimension: "extremism" },
+            { text: "如果喜欢的人离开我，我可能会做出极端的事情", dimension: "extremism" },
+            { text: "我曾经想过用极端的方式让喜欢的人注意到我", dimension: "extremism" }
+        ];
+
+        // 选项文本 (对应1-5分)
+        const optionTexts = [
+            { score: 5, text: "非常符合" },
+            { score: 4, text: "比较符合" },
+            { score: 3, text: "一般" },
+            { score: 2, text: "不太符合" },
+            { score: 1, text: "非常不符合" }
+        ];
+
+        // 全局变量
+        let currentQuestion = 0;
+        let answers = Array(questionBank.length).fill(null);
+        
+        // 测评结果存储
+        let assessmentResults = {
+            dimensionScores: {},
+            dimensionAverages: {},
+            totalScore: 0,
+            yandereType: "mild"
+        };
+
+        // DOM元素
+        const introSection = document.getElementById('intro');
+        const testSection = document.getElementById('test');
+        const resultSection = document.getElementById('result');
+        const startBtn = document.getElementById('start-test');
+        const restartBtn = document.getElementById('restart-test');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        
+        // 测试页面元素
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const questionNumber = document.getElementById('question-number');
+        const questionDimension = document.getElementById('question-dimension');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options');
+        
+        // 结果页面元素
+        const totalScoreEl = document.getElementById('total-score');
+        const yandereTypeEl = document.getElementById('yandere-type');
+        const yandereBriefEl = document.getElementById('yandere-brief');
+        const yandereCardEl = document.getElementById('yandere-card');
+        const yandereHighlightEl = document.getElementById('yandere-highlight');
+        
+        // 维度分析元素
+        const dimensionAnalysisEl = document.getElementById('dimension-analysis');
+        
+        // 病娇解析元素
+        const yandereDescriptionEl = document.getElementById('yandere-description');
+        const behaviorAnalysisEl = document.getElementById('behavior-analysis');
+        const relationshipImpactEl = document.getElementById('relationship-impact');
+        
+        // 建议元素
+        const selfImprovementSuggestionsEl = document.getElementById('self-improvement-suggestions');
+        const relationshipSuggestionsEl = document.getElementById('relationship-suggestions');
+        const emotionGuideEl = document.getElementById('emotion-guide');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', init);
+
+        function init() {
+            // 绑定事件
+            startBtn.addEventListener('click', startTest);
+            restartBtn.addEventListener('click', restartTest);
+            prevBtn.addEventListener('click', showPrevQuestion);
+            nextBtn.addEventListener('click', showNextQuestion);
+            submitBtn.addEventListener('click', submitTest);
+        }
+
+        // 开始测评
+        function startTest() {
+            currentQuestion = 0;
+            answers = Array(questionBank.length).fill(null);
+            
+            // 更新UI
+            introSection.classList.add('hidden');
+            testSection.classList.remove('hidden');
+            
+            // 显示第一题
+            showQuestion();
+        }
+
+        // 重新开始测评
+        function restartTest() {
+            // 重置变量
+            currentQuestion = 0;
+            answers = Array(questionBank.length).fill(null);
+            
+            // 重置结果
+            assessmentResults = {
+                dimensionScores: {},
+                dimensionAverages: {},
+                totalScore: 0,
+                yandereType: "mild"
+            };
+            
+            // 重置UI
+            resultSection.classList.add('hidden');
+            introSection.classList.remove('hidden');
+        }
+
+        // 显示当前题目
+        function showQuestion() {
+            const question = questionBank[currentQuestion];
+            const dimensionInfo = dimensions[question.dimension];
+            
+            // 更新题目信息
+            questionNumber.textContent = `第${currentQuestion + 1}题`;
+            questionDimension.textContent = dimensionInfo.name;
+            questionText.textContent = question.text;
+            
+            // 更新选项
+            optionsContainer.innerHTML = '';
+            
+            optionTexts.forEach((option, optIndex) => {
+                const btn = document.createElement('button');
+                const isSelected = answers[currentQuestion] === optIndex;
+                
+                btn.className = `option-btn ${isSelected ? 'selected' : 'bg-yandere-100 hover:bg-yandere-200'} text-left p-4 rounded-lg border border-yandere-200`;
+                btn.innerHTML = `<span class="font-medium">${option.text}</span>`;
+                btn.dataset.score = option.score;
+                
+                btn.addEventListener('click', () => {
+                    // 移除所有选中状态
+                    document.querySelectorAll('.option-btn').forEach(b => {
+                        b.classList.remove('selected');
+                        b.classList.add('bg-yandere-100', 'hover:bg-yandere-200');
+                    });
+                    
+                    // 设置当前选中
+                    btn.classList.add('selected');
+                    btn.classList.remove('bg-yandere-100', 'hover:bg-yandere-200');
+                    
+                    // 记录答案
+                    answers[currentQuestion] = optIndex;
+                });
+                
+                optionsContainer.appendChild(btn);
+            });
+            
+            // 更新导航按钮
+            prevBtn.classList.toggle('hidden', currentQuestion === 0);
+            
+            // 最后一题显示提交按钮
+            if (currentQuestion === questionBank.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+            
+            // 更新进度
+            const progress = ((currentQuestion + 1) / questionBank.length) * 100;
+            progressFill.style.width = `${progress}%`;
+            progressText.textContent = `${currentQuestion + 1}/${questionBank.length}`;
+        }
+
+        // 上一题
+        function showPrevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+
+        // 下一题
+        function showNextQuestion() {
+            if (currentQuestion < questionBank.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            }
+        }
+
+        // 提交测评
+        function submitTest() {
+            // 检查是否所有题目都已作答
+            if (answers.some(answer => answer === null)) {
+                alert('请回答所有问题后再提交测评！');
+                const unansweredIndex = answers.findIndex(answer => answer === null);
+                currentQuestion = unansweredIndex;
+                showQuestion();
+                return;
+            }
+            
+            // 计算测评结果
+            calculateResults();
+            
+            // 显示最终结果
+            showFinalResults();
+        }
+
+        // 计算测评结果
+        function calculateResults() {
+            // 初始化维度得分
+            const dimensionScores = {};
+            const dimensionCounts = {};
+            
+            Object.keys(dimensions).forEach(dimension => {
+                dimensionScores[dimension] = 0;
+                dimensionCounts[dimension] = 0;
+            });
+            
+            // 计算各维度得分
+            let rawTotal = 0;
+            
+            answers.forEach((answerIndex, questionIndex) => {
+                const score = optionTexts[answerIndex].score;
+                const dimension = questionBank[questionIndex].dimension;
+                
+                dimensionScores[dimension] += score;
+                dimensionCounts[dimension]++;
+                rawTotal += score;
+            });
+            
+            // 计算各维度平均分 (1-5分)
+            const dimensionAverages = {};
+            Object.keys(dimensionScores).forEach(dimension => {
+                dimensionAverages[dimension] = (dimensionScores[dimension] / dimensionCounts[dimension]).toFixed(1);
+            });
+            
+            // 计算总分 (转换为0-100分)
+            const totalScore = Math.round((rawTotal / (questionBank.length * 5)) * 100);
+            
+            // 匹配病娇类型
+            const yandereType = matchYandereType(totalScore);
+            
+            // 保存结果
+            assessmentResults = {
+                dimensionScores,
+                dimensionAverages,
+                totalScore,
+                yandereType
+            };
+        }
+
+        // 匹配病娇类型
+        function matchYandereType(score) {
+            for (const [typeKey, typeData] of Object.entries(yandereTypes)) {
+                if (score >= typeData.range[0] && score <= typeData.range[1]) {
+                    return typeKey;
+                }
+            }
+            return "mild"; // 默认轻度
+        }
+
+        // 显示最终结果
+        function showFinalResults() {
+            const results = assessmentResults;
+            const yandereData = yandereTypes[results.yandereType];
+            
+            // 更新基本信息
+            totalScoreEl.textContent = results.totalScore;
+            yandereTypeEl.textContent = yandereData.name;
+            yandereTypeEl.className = `text-2xl font-bold ${yandereData.color} mt-2`;
+            yandereBriefEl.textContent = yandereData.brief;
+            yandereCardEl.className = `result-card ${yandereData.cardClass} inline-block bg-gradient-to-r from-yandere-100 to-yandere-200 px-10 py-6 rounded-2xl mt-4 mb-6 breath-animate`;
+            yandereHighlightEl.textContent = yandereData.name;
+            yandereHighlightEl.className = `font-semibold ${yandereData.color}`;
+            
+            // 更新维度分析
+            updateDimensionAnalysis();
+            
+            // 更新病娇解析
+            yandereDescriptionEl.innerHTML = yandereData.description.replace(/\n/g, '<br>');
+            behaviorAnalysisEl.innerHTML = yandereData.behavior.replace(/\n/g, '<br>');
+            relationshipImpactEl.innerHTML = yandereData.impact.replace(/\n/g, '<br>');
+            
+            // 更新建议
+            selfImprovementSuggestionsEl.innerHTML = yandereData.selfSuggestions
+                .map(item => `<li>${item}</li>`)
+                .join('');
+            
+            relationshipSuggestionsEl.innerHTML = yandereData.relationshipSuggestions
+                .map(item => `<li>${item}</li>`)
+                .join('');
+            
+            // 更新情感指南
+            emotionGuideEl.innerHTML = `<p class="leading-relaxed">${yandereData.guide}</p>`;
+            
+            // 绘制图表
+            drawChart();
+            
+            // 切换到结果页面
+            testSection.classList.add('hidden');
+            resultSection.classList.remove('hidden');
+        }
+
+        // 更新维度分析
+        function updateDimensionAnalysis() {
+            dimensionAnalysisEl.innerHTML = Object.entries(dimensions).map(([dimensionKey, dimensionData]) => {
+                const score = parseFloat(assessmentResults.dimensionAverages[dimensionKey]);
+                const percentage = ((score - 1) / 4) * 100;
+                
+                // 确定维度描述
+                let levelDesc = dimensionData.low;
+                if (score > 2 && score <= 3) levelDesc = dimensionData.medium;
+                else if (score > 3) levelDesc = dimensionData.high;
+                
+                const levelText = score <= 2 ? "低" : (score <= 3 ? "中" : (score <= 4 ? "较高" : "极高"));
+                const levelColor = score <= 2 ? "text-success" : (score <= 3 ? "text-warning" : (score <= 4 ? "text-danger/80" : "text-yandere-700"));
+                
+                return `
+                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <h5 class="font-medium text-yandere-600">${dimensionData.name}</h5>
+                            <span class="text-sm font-medium ${levelColor}">${score}分 (${levelText})</span>
+                        </div>
+                        <div class="progress-bar mb-3">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                        <p class="text-xs text-gray-600 mb-2">${dimensionData.description}</p>
+                        <p class="text-xs text-gray-700 font-medium">特征表现：${levelDesc}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 绘制雷达图
+        function drawChart() {
+            const ctx = document.getElementById('yandere-chart').getContext('2d');
+            
+            // 销毁已有图表
+            if (window.yandereChart) window.yandereChart.destroy();
+            
+            // 准备数据
+            const labels = Object.keys(dimensions).map(key => dimensions[key].name);
+            const scores = Object.keys(dimensions).map(key => parseFloat(assessmentResults.dimensionAverages[key]));
+            
+            window.yandereChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '你的病娇得分',
+                        data: scores,
+                        backgroundColor: 'rgba(236, 72, 153, 0.2)',
+                        borderColor: 'rgba(236, 72, 153, 1)',
+                        pointBackgroundColor: 'rgba(236, 72, 153, 1)',
+                        pointBorderColor: '#fff',
+                        borderWidth: 2,
+                        pointRadius: 4
+                    }, {
+                        label: '警戒线 (3分)',
+                        data: Array(6).fill(3),
+                        backgroundColor: 'transparent',
+                        borderColor: 'rgba(245, 158, 11, 0.5)',
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        borderDash: [5, 5]
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            suggestedMin: 1,
+                            suggestedMax: 5,
+                            ticks: { 
+                                stepSize: 1, 
+                                backdropColor: 'transparent',
+                                font: { size: 10 }
+                            },
+                            pointLabels: { 
+                                font: { size: 12, weight: '500' },
+                                color: '#4b5563'
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            angleLines: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 12 },
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => `${labels[context.dataIndex]}: ${context.raw}分`
+                            },
+                            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                            titleColor: '#1f2937',
+                            bodyColor: '#4b5563',
+                            borderColor: 'rgba(236, 72, 153, 0.2)',
+                            borderWidth: 1,
+                            padding: 12,
+                            boxPadding: 4,
+                            usePointStyle: true
+                        }
+                    },
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    elements: {
+                        line: {
+                            tension: 0.2
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
